@@ -3,18 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Décryptages & Pépites — Magazine Art & Divertissement</title>
-  <meta name="description" content="Magazine culturel et éditorial dédié au cinéma, aux séries, aux arts visuels, à la musique et aux tendances créatives." />
+  <title>Décryptages & Pépites — Revue Culturelle, Cinéma & Création</title>
+  <meta name="description" content="Revue éditoriale indépendante dédiée au cinéma, aux séries, aux arts visuels, à la musique et aux tendances culturelles contemporaines." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#1A1A1A" />
   <meta name="google-adsense-account" content="ca-pub-4517406054700355" />
 
-  <!-- Chargement de Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Open Graph / Réseaux sociaux -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Décryptages & Pépites — Revue Culturelle, Cinéma & Création" />
+  <meta property="og:description" content="Analyses approfondies, critiques et décryptages autour du cinéma, de l'art visuel, de la musique et de la culture." />
+  <meta property="og:url" content="https://winner324-web.github.io/" />
 
-  <!-- Polices Google Fonts : Playfair Display (éditorial) & Inter (lecture fluide) -->
+  <!-- Typographies éditoriales : Playfair Display & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -30,7 +37,7 @@
           },
           fontFamily: {
             serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif']
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
           }
         }
       }
@@ -38,18 +45,17 @@
   </script>
 
   <style>
-    /* Styles complémentaires pour une expérience éditoriale fluide */
     html {
       scroll-behavior: smooth;
     }
     body {
       background-color: #FAF9F6;
       color: #1A1A1A;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
     }
     .article-prose p {
       margin-bottom: 1.35rem;
-      line-height: 1.8;
+      line-height: 1.85;
       font-size: 1.0625rem;
       color: #292524;
     }
@@ -68,10 +74,18 @@
       color: #292524;
     }
     .article-prose li {
-      margin-bottom: 0.5rem;
-      line-height: 1.7;
+      margin-bottom: 0.55rem;
+      line-height: 1.75;
     }
-    /* Animation douce de transition */
+    .article-prose blockquote {
+      border-left: 3px solid #D97706;
+      background-color: #FAF6F0;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 1rem 1rem 0;
+      font-style: italic;
+      color: #292524;
+    }
     .fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
@@ -79,7 +93,6 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Style discret pour les emplacements AdSense en mode aperçu */
     .adsense-slot {
       background-image: repeating-linear-gradient(
         -45deg,
@@ -97,33 +110,33 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-coral selection:text-white">
 
-  <!-- Barre supérieure Créateur & Conformité AdSense -->
+  <!-- Barre de progression de lecture (visible en mode lecture d'article) -->
+  <div id="readingProgressBar" class="fixed top-0 left-0 h-1 bg-coral z-50 w-0 transition-[width] duration-150 hidden"></div>
+
+  <!-- Barre supérieure Éditoriale -->
   <div class="bg-ink text-paper text-xs py-2.5 px-4 border-b border-stone-800">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span class="font-medium text-stone-200">Structure prête pour Google AdSense</span>
-        <span class="hidden sm:inline text-stone-400">• Navigation claire, contenu original & pages légales incluses</span>
+        <span class="font-medium text-stone-200">Décryptages & Pépites</span>
+        <span class="hidden sm:inline text-stone-400">• Édition culturelle indépendante</span>
       </div>
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Bouton pour afficher/masquer les emplacements publicitaires -->
         <button id="toggleAdsBtn" onclick="toggleAdSlots()" class="px-3 py-1 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-300 font-medium transition flex items-center gap-1.5 border border-stone-700 cursor-pointer">
           <span id="adsIndicator" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="adsBtnText">Emplacements AdSense : ON</span>
         </button>
-        <!-- Bouton Studio Éditeur -->
         <button onclick="openEditorModal()" class="px-3 py-1 rounded-full bg-coral hover:bg-red-600 text-white font-semibold transition cursor-pointer">
-          + Mode Éditeur / Exporter
+          + Publier / Exporter
         </button>
       </div>
     </div>
   </div>
 
-  <!-- En-tête principal du Magazine -->
+  <!-- En-tête principal -->
   <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-borderWarm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
-        <!-- Logo & Titre -->
         <a href="#accueil" onclick="showHome(event)" class="flex items-center gap-3 group focus:outline-none">
           <div class="w-10 h-10 rounded-xl bg-ink text-paper flex items-center justify-center font-serif font-extrabold text-xl shadow-sm group-hover:bg-coral transition">
             D&P
@@ -133,12 +146,12 @@
               Décryptages & Pépites
             </span>
             <span class="text-[11px] uppercase tracking-widest text-muted font-medium">
-              Art • Cinéma • Culture Pop
+              Art • Cinéma • Culture
             </span>
           </div>
         </a>
 
-        <!-- Navigation Desktop par catégories -->
+        <!-- Navigation Desktop -->
         <nav class="hidden lg:flex items-center gap-1" aria-label="Catégories principales">
           <button onclick="filterCategory('Tous')" data-cat="Tous" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium bg-ink text-paper transition cursor-pointer">
             Tous
@@ -152,16 +165,19 @@
           <button onclick="filterCategory('Culture & Tendances')" data-cat="Culture & Tendances" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted hover:text-ink hover:bg-sand transition cursor-pointer">
             Culture & Tendances
           </button>
+          <button onclick="filterCategory('Favoris')" data-cat="Favoris" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted hover:text-ink hover:bg-sand transition cursor-pointer">
+            Favoris (<span id="savedCountHeader">0</span>)
+          </button>
         </nav>
 
-        <!-- Barre de recherche & Menu Mobile -->
+        <!-- Recherche & Menu Mobile -->
         <div class="flex items-center gap-2">
           <div class="relative hidden sm:block">
             <input
               type="search"
               id="searchInput"
               oninput="handleSearch(this.value)"
-              placeholder="Rechercher un sujet..."
+              placeholder="Rechercher..."
               aria-label="Rechercher un article"
               class="w-44 md:w-56 pl-9 pr-3 py-2 text-sm bg-sand/80 border border-borderWarm rounded-full focus:outline-none focus:border-ink focus:bg-white transition"
             />
@@ -178,7 +194,7 @@
         </div>
       </div>
 
-      <!-- Menu Mobile déroulant -->
+      <!-- Menu Mobile -->
       <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-borderWarm space-y-3">
         <div class="sm:hidden">
           <input
@@ -193,6 +209,7 @@
           <button onclick="filterCategory('Cinéma & Séries'); toggleMobileMenu()" data-cat="Cinéma & Séries" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted bg-sand">Cinéma & Séries</button>
           <button onclick="filterCategory('Art, Musique & Création'); toggleMobileMenu()" data-cat="Art, Musique & Création" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted bg-sand">Art, Musique & Création</button>
           <button onclick="filterCategory('Culture & Tendances'); toggleMobileMenu()" data-cat="Culture & Tendances" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted bg-sand">Culture & Tendances</button>
+          <button onclick="filterCategory('Favoris'); toggleMobileMenu()" data-cat="Favoris" class="nav-cat-btn px-3.5 py-2 rounded-full text-sm font-medium text-muted bg-sand">Favoris</button>
         </div>
         <div class="pt-2 border-t border-borderWarm flex flex-wrap gap-4 text-xs font-medium text-muted">
           <button onclick="openLegalPage('about'); toggleMobileMenu()" class="hover:text-ink">À propos</button>
@@ -204,26 +221,24 @@
     </div>
   </header>
 
-  <!-- Emplacement AdSense #1 : Bannière Supérieure (Leaderboard Responsive) -->
+  <!-- Bannière AdSense Supérieure -->
   <div class="ad-container max-w-5xl mx-auto w-full px-4 pt-5">
     <div class="adsense-slot rounded-2xl border border-dashed border-stone-400/70 p-3 text-center transition">
-      <div class="text-[10px] uppercase tracking-widest text-stone-500 font-semibold mb-1">Publicité • Emplacement Bannière Haute (728×90 / Responsive)</div>
-      <div class="text-xs text-stone-600">Espace réservé au code Google AdSense — N'obstrue pas la navigation</div>
+      <div class="text-[10px] uppercase tracking-widest text-stone-500 font-semibold mb-1">Publicité • Bannière Supérieure Responsive</div>
+      <div class="text-xs text-stone-600">Emplacement réservé aux annonces Google AdSense (ca-pub-4517406054700355)</div>
     </div>
   </div>
 
-  <!-- Contenu Principal Dynamique -->
+  <!-- Contenu Principal -->
   <main id="mainContent" class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- VUE ACCUEIL & LISTE DES ARTICLES -->
+    <!-- VUE ACCUEIL -->
     <section id="homeView" class="fade-in">
-
-      <!-- Article à la Une (Hero Card) -->
+      <!-- Article à la Une -->
       <div id="heroSection" class="mb-12">
         <div class="bg-white rounded-3xl border border-borderWarm shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <!-- Illustration SVG artistique sur-mesure -->
           <div class="lg:col-span-6 bg-stone-900 relative min-h-[260px] sm:min-h-[340px] flex items-center justify-center p-6 overflow-hidden">
-            <svg viewBox="0 0 600 420" class="w-full h-full max-h-[320px] rounded-2xl" role="img" aria-label="Illustration artistique cinéma et mise en scène">
+            <svg viewBox="0 0 600 420" class="w-full h-full max-h-[320px] rounded-2xl" role="img" aria-label="Illustration éditoriale cinéma et mise en scène">
               <defs>
                 <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#1C1917" />
@@ -249,7 +264,6 @@
             </svg>
           </div>
 
-          <!-- Texte d'accroche Hero -->
           <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center">
             <div class="flex flex-wrap items-center gap-2.5 mb-4">
               <span class="px-3 py-1 rounded-full text-xs font-semibold bg-coral/10 text-coral">
@@ -275,67 +289,56 @@
         </div>
       </div>
 
-      <!-- Grille principale : Articles à gauche + Barre latérale éditoriale & AdSense à droite -->
+      <!-- Grille Articles + Sidebar -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-        <!-- Colonne Articles (8 colonnes sur desktop) -->
         <div class="lg:col-span-8">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-borderWarm">
             <div>
               <h2 id="gridTitle" class="font-serif font-bold text-2xl text-ink">Derniers articles & analyses</h2>
-              <p id="gridSubtitle" class="text-sm text-muted">Contenus originaux vérifiés pour une lecture claire sur mobile et ordinateur</p>
+              <p id="gridSubtitle" class="text-sm text-muted">Contenus éditoriaux originaux optimisés pour une lecture fluide</p>
             </div>
             <span id="articleCountBadge" class="px-3 py-1 rounded-full bg-sand text-xs font-semibold text-ink">
               6 articles
             </span>
           </div>
 
-          <!-- Grille des cartes d'articles -->
-          <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Injecté dynamiquement par JavaScript -->
-          </div>
+          <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
 
-          <!-- Message si aucun résultat de recherche -->
           <div id="emptySearchState" class="hidden bg-white rounded-3xl border border-borderWarm p-10 text-center">
-            <p class="font-serif text-xl font-bold text-ink mb-2">Aucun article ne correspond à votre recherche</p>
-            <p class="text-sm text-muted mb-5">Essayez un autre mot-clé ou affichez toutes les catégories du magazine.</p>
+            <p class="font-serif text-xl font-bold text-ink mb-2">Aucun article trouvé</p>
+            <p class="text-sm text-muted mb-5">Essayez un autre mot-clé, changez de catégorie ou consultez vos favoris.</p>
             <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-coral transition cursor-pointer">
-              Afficher tous les articles
+              Réinitialiser les filtres
             </button>
           </div>
         </div>
 
-        <!-- Barre latérale (Sidebar - 4 colonnes sur desktop) -->
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-
-          <!-- Encart Présentation Éditoriale -->
           <div class="bg-white rounded-3xl border border-borderWarm p-6 shadow-sm">
             <span class="text-[11px] uppercase tracking-widest font-bold text-gold block mb-1">Ligne éditoriale</span>
-            <h3 class="font-serif font-bold text-xl text-ink mb-2.5">L'art et la culture décryptés simplement</h3>
+            <h3 class="font-serif font-bold text-xl text-ink mb-2.5">L'art et la culture décryptés avec clarté</h3>
             <p class="text-sm text-muted leading-relaxed mb-4">
-              Chaque semaine, notre rédaction publie des analyses originales sur le cinéma, les arts visuels, la musique et les créations contemporaines, sans clickbait ni contenu copié.
+              Chaque article explore la mise en scène, la musique, les arts visuels et les dynamiques culturelles avec une structure lisible et soignée.
             </p>
             <div class="flex flex-wrap gap-2">
               <button onclick="openLegalPage('about')" class="text-xs font-semibold px-3.5 py-2 rounded-full bg-sand hover:bg-borderWarm text-ink transition cursor-pointer">
-                À propos du média
+                À propos
               </button>
               <button onclick="openLegalPage('contact')" class="text-xs font-semibold px-3.5 py-2 rounded-full border border-borderWarm hover:bg-sand text-ink transition cursor-pointer">
-                Nous contacter
+                Contact
               </button>
             </div>
           </div>
 
-          <!-- Emplacement AdSense #2 : Bloc Latéral -->
           <div class="ad-container">
             <div class="adsense-slot rounded-3xl border border-dashed border-stone-400/70 p-6 text-center min-h-[250px] flex flex-col items-center justify-center">
               <span class="text-[10px] uppercase tracking-widest text-stone-500 font-semibold mb-2">Publicité • Bloc Latéral (300×250)</span>
               <p class="text-xs text-stone-600 max-w-xs">
-                Format rectangle moyen très performant sur ordinateur et tablette, parfaitement espacé des boutons d'action.
+                Emplacement publicitaire intégré sans gêner la lecture ni les boutons d'action.
               </p>
             </div>
           </div>
 
-          <!-- Rubriques populaires -->
           <div class="bg-white rounded-3xl border border-borderWarm p-6 shadow-sm">
             <h3 class="font-serif font-bold text-lg text-ink mb-4">Explorer par thème</h3>
             <div class="space-y-2">
@@ -349,14 +352,4 @@
               </button>
               <button onclick="filterCategory('Culture & Tendances')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-sand/60 hover:bg-sand text-left transition cursor-pointer">
                 <span class="text-sm font-medium text-ink">Culture & Tendances</span>
-                <span class="text-xs font-semibold text-ink">Sélections →</span>
-              </button>
-            </div>
-          </div>
-
-        </aside>
-      </div>
-    </section>
-
-    <!-- VUE LECTEUR D'ARTICLE COMPLET -->
-    <section id="article
+                <span class="text-xs font-semibold text-ink">Sél
