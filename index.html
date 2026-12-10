@@ -353,3 +353,599 @@
               <button onclick="filterCategory('Culture & Tendances')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-sand/60 hover:bg-sand text-left transition cursor-pointer">
                 <span class="text-sm font-medium text-ink">Culture & Tendances</span>
                 <span class="text-xs font-semibold text-ink">Sél
+ections →</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VUE LECTEUR D'ARTICLE -->
+    <section id="articleReadView" class="hidden fade-in max-w-4xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink cursor-pointer">
+          ← Retour aux articles
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="bookmarkReadBtn" onclick="toggleBookmark(currentOpenedArticleId)" class="px-4 py-2 rounded-full border border-borderWarm bg-white hover:bg-sand text-xs font-semibold text-ink transition cursor-pointer">
+            ☆ Sauvegarder
+          </button>
+          <button onclick="shareArticleLink(currentOpenedArticleId)" class="px-4 py-2 rounded-full bg-ink hover:bg-coral text-xs font-semibold text-white transition cursor-pointer">
+            Partager
+          </button>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <span id="readCategory" class="px-3 py-1 rounded-full text-xs font-semibold bg-coral/10 text-coral">Catégorie</span>
+          <span id="readMeta" class="text-xs text-muted font-medium">Lecture</span>
+        </div>
+
+        <h1 id="readTitle" class="font-serif font-bold text-2xl sm:text-4xl text-ink leading-tight mb-4"></h1>
+        <p id="readExcerpt" class="text-lg text-muted leading-relaxed mb-8 pb-6 border-b border-borderWarm"></p>
+
+        <div id="readBody" class="article-prose"></div>
+      </article>
+    </section>
+
+    <!-- VUE PAGES LÉGALES -->
+    <section id="legalView" class="hidden fade-in max-w-3xl mx-auto">
+      <button onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink mb-6 cursor-pointer">
+        ← Retour à l'accueil
+      </button>
+
+      <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-10 shadow-sm">
+        <h1 id="legalTitle" class="font-serif font-bold text-2xl sm:text-3xl text-ink mb-4"></h1>
+        <div id="legalContent" class="article-prose text-sm text-muted"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Éditeur / Exporter -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-borderWarm max-w-lg w-full p-6 sm:p-8 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif font-bold text-xl text-ink">Publier ou exporter un article</h2>
+        <button onclick="closeEditorModal()" class="text-muted hover:text-ink text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="addCustomArticle(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Titre</label>
+          <input id="newTitle" type="text" required placeholder="Titre de l'article..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Catégorie</label>
+          <select id="newCategory" class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink bg-white">
+            <option value="Cinéma & Séries">Cinéma & Séries</option>
+            <option value="Art, Musique & Création">Art, Musique & Création</option>
+            <option value="Culture & Tendances">Culture & Tendances</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Chapeau / Résumé</label>
+          <textarea id="newExcerpt" rows="2" required placeholder="Résumé court et accrocheur..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Corps de l'article</label>
+          <textarea id="newBody" rows="5" required placeholder="Rédigez vos paragraphes (séparez-les par une ligne vide)..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="exportArticlesJson()" class="px-4 py-2 rounded-full border border-borderWarm text-xs font-semibold text-ink hover:bg-sand cursor-pointer">
+            Exporter JSON
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-full border border-borderWarm text-sm font-medium text-muted hover:text-ink cursor-pointer">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-coral text-white text-sm font-semibold hover:bg-red-600 cursor-pointer">Publier</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-ink text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg border border-stone-700"></div>
+
+  <!-- Pied de page -->
+  <footer class="bg-stone-900 text-stone-300 mt-16 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="font-serif font-bold text-base text-white block">Décryptages & Pépites</span>
+        <span class="text-stone-400">Revue indépendante consacrée au cinéma, à l'art, à la musique et à la culture.</span>
+      </div>
+      <div class="flex flex-wrap gap-5 font-medium">
+        <button onclick="openLegalPage('about')" class="hover:text-white transition cursor-pointer">À propos</button>
+        <button onclick="openLegalPage('contact')" class="hover:text-white transition cursor-pointer">Contact</button>
+        <button onclick="openLegalPage('privacy')" class="hover:text-white transition cursor-pointer">Confidentialité</button>
+        <button onclick="openLegalPage('terms')" class="hover:text-white transition cursor-pointer">Mentions légales</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_ARTICLES_KEY = 'dp_articles_v1';
+    const STORAGE_BOOKMARKS_KEY = 'dp_bookmarks_v1';
+
+    const defaultArticles = [
+      {
+        id: 7,
+        title: "Astérix : Le Royaume de Nubie — Pourquoi ce nouveau chapitre séduit les salles",
+        category: "Cinéma & Séries",
+        readTime: "4 min de lecture",
+        excerpt: "Sorti début décembre 2026 et réalisé par Alexandre Heboyan, le nouveau film d'animation envoie Astérix et Obélix en quête d'un remède jusqu'au Royaume de Nubie.",
+        body: `
+          <div class="my-6 rounded-2xl overflow-hidden border border-borderWarm bg-stone-900 p-4">
+            <svg viewBox="0 0 640 300" class="w-full h-auto rounded-xl" role="img" aria-label="Illustration éditoriale Astérix : Le Royaume de Nubie">
+              <defs>
+                <linearGradient id="nubieBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1C1917" />
+                  <stop offset="55%" stop-color="#451A1D" />
+                  <stop offset="100%" stop-color="#78350F" />
+                </linearGradient>
+              </defs>
+              <rect width="640" height="300" rx="14" fill="url(#nubieBg)" />
+              <circle cx="500" cy="95" r="56" fill="#F59E0B" fill-opacity="0.85" />
+              <polygon points="80,255 240,115 400,255" fill="#D97706" fill-opacity="0.55" />
+              <polygon points="260,255 430,130 580,255" fill="#E63946" fill-opacity="0.45" />
+              <rect x="0" y="248" width="640" height="52" fill="#1A1A1A" />
+              <text x="320" y="105" text-anchor="middle" fill="#FAF9F6" font-family="Playfair Display, Georgia, serif" font-size="28" font-weight="700">Astérix : Le Royaume de Nubie</text>
+              <text x="320" y="138" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="13" letter-spacing="3">DÉCRYPTAGE CINÉMA • DÉCEMBRE 2026</text>
+              <text x="320" y="280" text-anchor="middle" fill="#E7E5E4" font-family="Inter, sans-serif" font-size="12">Visuel original généré pour Décryptages &amp; Pépites</text>
+            </svg>
+          </div>
+          <p>Avec <strong>Astérix : Le Royaume de Nubie</strong>, sorti en salles le 2 décembre 2026 sous la direction d'Alexandre Heboyan, la célèbre franchise revient sur grand écran avec un point de départ plein de rebondissements.</p>
+          <blockquote>« Quand la potion magique tourne à l'imprévu, le voyage devient plus grand que le village. »</blockquote>
+          <h3>Un pitch qui bouscule l'équilibre du village</h3>
+          <p>Lorsqu'un élixir de jouvence se retrouve accidentellement mêlé à la potion magique, une grande partie des habitants du village retombe en enfance. Pour trouver l'antidote et protéger les leurs, Astérix et Obélix doivent entreprendre un long périple jusqu'au Royaume de Nubie.</p>
+          <h3>Ce qui attire le public dès la sortie</h3>
+          <ul>
+            <li><strong>Un mélange d'aventure et d'humour familial :</strong> l'idée d'un village rajeuni renouvelle les situations comiques tout en gardant l'esprit de la série.</li>
+            <li><strong>Un dépaysement visuel marqué :</strong> le passage de la Gaule aux décors ensoleillés de Nubie offre un contraste fort de couleurs et d'ambiances.</li>
+            <li><strong>Un rendez-vous de fin d'année :</strong> le film s'impose comme l'un des grands titres d'animation du mois de décembre.</li>
+          </ul>
+          <p><strong>Bande-annonce officielle :</strong> tu peux visionner la bande-annonce sur YouTube via <a href="https://www.youtube.com/watch?v=2Nsuv-69Nq4" target="_blank" rel="noopener noreferrer" class="text-coral underline font-semibold">ce lien officiel</a> (plutôt que d'intégrer un lecteur vidéo lourd qui ralentit le chargement sur mobile).</p>
+        `
+      },
+      {
+        id: 1,
+        title: "6 détails visuels et narratifs que l'on remarque souvent au deuxième visionnage",
+        category: "Cinéma & Séries",
+        readTime: "5 min de lecture",
+        excerpt: "Palette de couleurs, objets discrets au second plan, cadrages révélateurs et indices musicaux : comment les réalisateurs glissent des clés de lecture cachées.",
+        body: `
+          <p>Un film maîtrisé ou une série soignée raconte souvent deux histoires en parallèle : celle des dialogues et celle de la mise en scène. Dès les premières séquences, le décor, la lumière et le rythme du montage préparent le terrain.</p>
+          <blockquote>« Ce qu'un réalisateur place au second plan n'est presque jamais un hasard : c'est souvent la première promesse d'un retournement futur. »</blockquote>
+          <h3>1. L'évolution de la palette chromatique</h3>
+          <p>Les chefs opérateurs associent fréquemment une dominante colorée à un état émotionnel, un lieu ou un rapport de force. Quand la lumière vire soudainement, l'ambiance intérieure des personnages change souvent en même temps.</p>
+          <h3>2. Les objets récurrents et les détails de décor</h3>
+          <p>Un objet discret posé sur une table, une affiche ou un motif visuel qui revient d'une scène à l'autre agit comme un repère narratif pour les spectateurs attentifs.</p>
+          <h3>3. Les motifs sonores et les respirations</h3>
+          <p>Un thème discret ou un silence soudain avant une réplique crée une tension que le dialogue seul ne produirait pas.</p>
+        `
+      },
+      {
+        id: 2,
+        title: "Pourquoi certaines bandes originales restent gravées pendant des années",
+        category: "Art, Musique & Création",
+        readTime: "4 min de lecture",
+        excerpt: "Entre identité mélodique, minimalisme et place laissée au silence, analyse de ce qui rend une composition inoubliable à l'écran.",
+        body: `
+          <p>Certaines compositions deviennent indissociables d'une scène ou d'un personnage. Leur force tient rarement à la surcharge : elle repose sur une ligne mélodique reconnaissable et une adaptation précise au rythme du montage.</p>
+          <h3>Un motif clair plutôt qu'un décor sonore continu</h3>
+          <p>Lorsqu'une musique sait s'effacer au bon moment, chaque retour de la mélodie gagne en impact émotionnel.</p>
+        `
+      },
+      {
+        id: 3,
+        title: "Lire une œuvre visuelle : composer avec la lumière, l'espace et le rythme",
+        category: "Art, Musique & Création",
+        readTime: "4 min de lecture",
+        excerpt: "Comment observer une image, une composition graphique ou un plan filmé pour comprendre ce qu'elle met en valeur.",
+        body: `
+          <p>Regarder une image avec attention consiste à repérer comment l'œil est guidé : où se situe le point d'ancrage, comment l'espace vide respire et comment les contrastes hiérarchisent l'information.</p>
+          <ul>
+            <li>Identifier le point focal et les lignes qui y mènent.</li>
+            <li>Observer l'équilibre entre zones pleines et espaces ouverts.</li>
+            <li>Analyser le contraste entre ombres et hautes lumières.</li>
+          </ul>
+        `
+      },
+      {
+        id: 4,
+        title: "Formats courts ou récits longs : ce que change la construction dramatique",
+        category: "Cinéma & Séries",
+        readTime: "5 min de lecture",
+        excerpt: "La durée d'un format transforme la manière d'installer les enjeux, de faire évoluer les personnages et de gérer le suspense.",
+        body: `
+          <p>Un format court exige une mise en situation rapide et une économie de scènes. Un format plus long permet au contraire de développer des arcs secondaires, des nuances de caractère et une progression plus progressive.</p>
+        `
+      },
+      {
+        id: 5,
+        title: "Bâtir un projet culturel ou éditorial durable en ligne",
+        category: "Culture & Tendances",
+        readTime: "5 min de lecture",
+        excerpt: "Régularité, clarté de navigation, originalité des analyses et transparence : les piliers d'un espace éditorial solide.",
+        body: `
+          <p>Un site éditorial gagne la fidélité de ses lecteurs lorsqu'il propose des textes originaux bien structurés, une navigation simple et des pages d'information claires.</p>
+        `
+      },
+      {
+        id: 6,
+        title: "L'importance de l'ergonomie mobile pour la lecture longue",
+        category: "Culture & Tendances",
+        readTime: "4 min de lecture",
+        excerpt: "Sur smartphone, la taille du texte, l'interlignage et l'aération des paragraphes conditionnent directement le confort de lecture.",
+        body: `
+          <p>Une typographie lisible, des paragraphes aérés et des boutons accessibles sans friction permettent de lire un article complet sur mobile sans fatigue.</p>
+        `
+      }
+    ];
+
+    function loadArticles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ARTICLES_KEY);
+        if (!raw) return [...defaultArticles];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultArticles];
+      } catch (_) {
+        return [...defaultArticles];
+      }
+    }
+
+    function saveArticles() {
+      try {
+        localStorage.setItem(STORAGE_ARTICLES_KEY, JSON.stringify(articlesData));
+      } catch (_) {}
+    }
+
+    function loadBookmarks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_BOOKMARKS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(STORAGE_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+      } catch (_) {}
+    }
+
+    let articlesData = loadArticles();
+    let bookmarks = loadBookmarks();
+    let currentCategory = 'Tous';
+    let currentSearch = '';
+    let adsVisible = true;
+    let currentOpenedArticleId = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function updateSavedCounter() {
+      const el = document.getElementById('savedCountHeader');
+      if (el) el.textContent = bookmarks.length;
+    }
+
+    function toggleBookmark(id) {
+      if (!id) return;
+      const idx = bookmarks.indexOf(id);
+      if (idx === -1) {
+        bookmarks.push(id);
+        showToast('Article ajouté aux favoris.');
+      } else {
+        bookmarks.splice(idx, 1);
+        showToast('Article retiré des favoris.');
+      }
+      saveBookmarks();
+      updateSavedCounter();
+      updateBookmarkButton(id);
+      if (currentCategory === 'Favoris') renderArticles();
+    }
+
+    function updateBookmarkButton(id) {
+      const btn = document.getElementById('bookmarkReadBtn');
+      if (!btn) return;
+      const isSaved = bookmarks.includes(id);
+      btn.textContent = isSaved ? '★ Sauvegardé' : '☆ Sauvegarder';
+    }
+
+    function renderArticles() {
+      const grid = document.getElementById('articlesGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      const badge = document.getElementById('articleCountBadge');
+
+      const filtered = articlesData.filter(item => {
+        const matchCat =
+          currentCategory === 'Tous' ||
+          (currentCategory === 'Favoris' ? bookmarks.includes(item.id) : item.category === currentCategory);
+        const q = currentSearch.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.excerpt.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      badge.textContent = `${filtered.length} article${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(article => {
+        const saved = bookmarks.includes(article.id);
+        return `
+          <article class="bg-white rounded-3xl border border-borderWarm p-6 shadow-sm flex flex-col justify-between hover:border-stone-400 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-sand text-ink">${article.category}</span>
+                <button onclick="toggleBookmark(${article.id})" aria-label="Sauvegarder l'article" class="text-xs font-semibold text-muted hover:text-gold transition cursor-pointer">
+                  ${saved ? '★ Favori' : '☆ Favori'}
+                </button>
+              </div>
+              <h3 class="font-serif font-bold text-xl text-ink leading-snug mb-2.5">${article.title}</h3>
+              <p class="text-sm text-muted leading-relaxed mb-5">${article.excerpt}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-sand">
+              <span class="text-xs text-muted">${article.readTime}</span>
+              <button onclick="openArticle(${article.id})" class="text-sm font-semibold text-coral hover:underline cursor-pointer">
+     ections →</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VUE LECTEUR D'ARTICLE -->
+    <section id="articleReadView" class="hidden fade-in max-w-4xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink cursor-pointer">
+          ← Retour aux articles
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="bookmarkReadBtn" onclick="toggleBookmark(currentOpenedArticleId)" class="px-4 py-2 rounded-full border border-borderWarm bg-white hover:bg-sand text-xs font-semibold text-ink transition cursor-pointer">
+            ☆ Sauvegarder
+          </button>
+          <button onclick="shareArticleLink(currentOpenedArticleId)" class="px-4 py-2 rounded-full bg-ink hover:bg-coral text-xs font-semibold text-white transition cursor-pointer">
+            Partager
+          </button>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <span id="readCategory" class="px-3 py-1 rounded-full text-xs font-semibold bg-coral/10 text-coral">Catégorie</span>
+          <span id="readMeta" class="text-xs text-muted font-medium">Lecture</span>
+        </div>
+
+        <h1 id="readTitle" class="font-serif font-bold text-2xl sm:text-4xl text-ink leading-tight mb-4"></h1>
+        <p id="readExcerpt" class="text-lg text-muted leading-relaxed mb-8 pb-6 border-b border-borderWarm"></p>
+
+        <div id="readBody" class="article-prose"></div>
+      </article>
+    </section>
+
+    <!-- VUE PAGES LÉGALES -->
+    <section id="legalView" class="hidden fade-in max-w-3xl mx-auto">
+      <button onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink mb-6 cursor-pointer">
+        ← Retour à l'accueil
+      </button>
+
+      <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-10 shadow-sm">
+        <h1 id="legalTitle" class="font-serif font-bold text-2xl sm:text-3xl text-ink mb-4"></h1>
+        <div id="legalContent" class="article-prose text-sm text-muted"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Éditeur / Exporter -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-borderWarm max-w-lg w-full p-6 sm:p-8 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif font-bold text-xl text-ink">Publier ou exporter un article</h2>
+        <button onclick="closeEditorModal()" class="text-muted hover:text-ink text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="addCustomArticle(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Titre</label>
+          <input id="newTitle" type="text" required placeholder="Titre de l'article..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Catégorie</label>
+          <select id="newCategory" class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink bg-white">
+            <option value="Cinéma & Séries">Cinéma & Séries</option>
+            <option value="Art, Musique & Création">Art, Musique & Création</option>
+            <option value="Culture & Tendances">Culture & Tendances</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Chapeau / Résumé</label>
+          <textarea id="newExcerpt" rows="2" required placeholder="Résumé court et accrocheur..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Corps de l'article</label>
+          <textarea id="newBody" rows="5" required placeholder="Rédigez vos paragraphes (séparez-les par une ligne vide)..." class="w-full px-4 py-2.5 rounded-xl border border-borderWarm text-sm focus:outline-none focus:border-ink"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="exportArticlesJson()" class="px-4 py-2 rounded-full border border-borderWarm text-xs font-semibold text-ink hover:bg-sand cursor-pointer">
+            Exporter JSON
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-full border border-borderWarm text-sm font-medium text-muted hover:text-ink cursor-pointer">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-coral text-white text-sm font-semibold hover:bg-red-600 cursor-pointer">Publier</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-ink text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg border border-stone-700"></div>
+
+  <!-- Pied de page -->
+  <footer class="bg-stone-900 text-stone-300 mt-16 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="font-serif font-bold text-base text-white block">Décryptages & Pépites</span>
+        <span class="text-stone-400">Revue indépendante consacrée au cinéma, à l'art, à la musique et à la culture.</span>
+      </div>
+      <div class="flex flex-wrap gap-5 font-medium">
+        <button onclick="openLegalPage('about')" class="hover:text-white transition cursor-pointer">À propos</button>
+        <button onclick="openLegalPage('contact')" class="hover:text-white transition cursor-pointer">Contact</button>
+        <button onclick="openLegalPage('privacy')" class="hover:text-white transition cursor-pointer">Confidentialité</button>
+        <button onclick="openLegalPage('terms')" class="hover:text-white transition cursor-pointer">Mentions légales</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_ARTICLES_KEY = 'dp_articles_v1';
+    const STORAGE_BOOKMARKS_KEY = 'dp_bookmarks_v1';
+
+    const defaultArticles = [
+      {
+        id: 7,
+        title: "Astérix : Le Royaume de Nubie — Pourquoi ce nouveau chapitre séduit les salles",
+        category: "Cinéma & Séries",
+        readTime: "4 min de lecture",
+        excerpt: "Sorti début décembre 2026 et réalisé par Alexandre Heboyan, le nouveau film d'animation envoie Astérix et Obélix en quête d'un remède jusqu'au Royaume de Nubie.",
+        body: `
+          <div class="my-6 rounded-2xl overflow-hidden border border-borderWarm bg-stone-900 p-4">
+            <svg viewBox="0 0 640 300" class="w-full h-auto rounded-xl" role="img" aria-label="Illustration éditoriale Astérix : Le Royaume de Nubie">
+              <defs>
+                <linearGradient id="nubieBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1C1917" />
+                  <stop offset="55%" stop-color="#451A1D" />
+                  <stop offset="100%" stop-color="#78350F" />
+                </linearGradient>
+              </defs>
+              <rect width="640" height="300" rx="14" fill="url(#nubieBg)" />
+              <circle cx="500" cy="95" r="56" fill="#F59E0B" fill-opacity="0.85" />
+              <polygon points="80,255 240,115 400,255" fill="#D97706" fill-opacity="0.55" />
+              <polygon points="260,255 430,130 580,255" fill="#E63946" fill-opacity="0.45" />
+              <rect x="0" y="248" width="640" height="52" fill="#1A1A1A" />
+              <text x="320" y="105" text-anchor="middle" fill="#FAF9F6" font-family="Playfair Display, Georgia, serif" font-size="28" font-weight="700">Astérix : Le Royaume de Nubie</text>
+              <text x="320" y="138" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="13" letter-spacing="3">DÉCRYPTAGE CINÉMA • DÉCEMBRE 2026</text>
+              <text x="320" y="280" text-anchor="middle" fill="#E7E5E4" font-family="Inter, sans-serif" font-size="12">Visuel original généré pour Décryptages &amp; Pépites</text>
+            </svg>
+          </div>
+          <p>Avec <strong>Astérix : Le Royaume de Nubie</strong>, sorti en salles le 2 décembre 2026 sous la direction d'Alexandre Heboyan, la célèbre franchise revient sur grand écran avec un point de départ plein de rebondissements.</p>
+          <blockquote>« Quand la potion magique tourne à l'imprévu, le voyage devient plus grand que le village. »</blockquote>
+          <h3>Un pitch qui bouscule l'équilibre du village</h3>
+          <p>Lorsqu'un élixir de jouvence se retrouve accidentellement mêlé à la potion magique, une grande partie des habitants du village retombe en enfance. Pour trouver l'antidote et protéger les leurs, Astérix et Obélix doivent entreprendre un long périple jusqu'au Royaume de Nubie.</p>
+          <h3>Ce qui attire le public dès la sortie</h3>
+          <ul>
+            <li><strong>Un mélange d'aventure et d'humour familial :</strong> l'idée d'un village rajeuni renouvelle les situations comiques tout en gardant l'esprit de la série.</li>
+            <li><strong>Un dépaysement visuel marqué :</strong> le passage de la Gaule aux décors ensoleillés de Nubie offre un contraste fort de couleurs et d'ambiances.</li>
+            <li><strong>Un rendez-vous de fin d'année :</strong> le film s'impose comme l'un des grands titres d'animation du mois de décembre.</li>
+          </ul>
+          <p><strong>Bande-annonce officielle :</strong> tu peux visionner la bande-annonce sur YouTube via <a href="https://www.youtube.com/watch?v=2Nsuv-69Nq4" target="_blank" rel="noopener noreferrer" class="text-coral underline font-semibold">ce lien officiel</a> (plutôt que d'intégrer un lecteur vidéo lourd qui ralentit le chargement sur mobile).</p>
+        `
+      },
+      {
+        id: 1,
+        title: "6 détails visuels et narratifs que l'on remarque souvent au deuxième visionnage",
+        category: "Cinéma & Séries",
+        readTime: "5 min de lecture",
+        excerpt: "Palette de couleurs, objets discrets au second plan, cadrages révélateurs et indices musicaux : comment les réalisateurs glissent des clés de lecture cachées.",
+        body: `
+          <p>Un film maîtrisé ou une série soignée raconte souvent deux histoires en parallèle : celle des dialogues et celle de la mise en scène. Dès les premières séquences, le décor, la lumière et le rythme du montage préparent le terrain.</p>
+          <blockquote>« Ce qu'un réalisateur place au second plan n'est presque jamais un hasard : c'est souvent la première promesse d'un retournement futur. »</blockquote>
+          <h3>1. L'évolution de la palette chromatique</h3>
+          <p>Les chefs opérateurs associent fréquemment une dominante colorée à un état émotionnel, un lieu ou un rapport de force. Quand la lumière vire soudainement, l'ambiance intérieure des personnages change souvent en même temps.</p>
+          <h3>2. Les objets récurrents et les détails de décor</h3>
+          <p>Un objet discret posé sur une table, une affiche ou un motif visuel qui revient d'une scène à l'autre agit comme un repère narratif pour les spectateurs attentifs.</p>
+          <h3>3. Les motifs sonores et les respirations</h3>
+          <p>Un thème discret ou un silence soudain avant une réplique crée une tension que le dialogue seul ne produirait pas.</p>
+        `
+      },
+      {
+        id: 2,
+        title: "Pourquoi certaines bandes originales restent gravées pendant des années",
+        category: "Art, Musique & Création",
+        readTime: "4 min de lecture",
+        excerpt: "Entre identité mélodique, minimalisme et place laissée au silence, analyse de ce qui rend une composition inoubliable à l'écran.",
+        body: `
+          <p>Certaines compositions deviennent indissociables d'une scène ou d'un personnage. Leur force tient rarement à la surcharge : elle repose sur une ligne mélodique reconnaissable et une adaptation précise au rythme du montage.</p>
+          <h3>Un motif clair plutôt qu'un décor sonore continu</h3>
+          <p>Lorsqu'une musique sait s'effacer au bon moment, chaque retour de la mélodie gagne en impact émotionnel.</p>
+        `
+      },
+      {
+        id: 3,
+        title: "Lire une œuvre visuelle : composer avec la lumière, l'espace et le rythme",
+        category: "Art, Musique & Création",
+        readTime: "4 min de lecture",
+        excerpt: "Comment observer une image, une composition graphique ou un plan filmé pour comprendre ce qu'elle met en valeur.",
+        body: `
+          <p>Regarder une image avec attention consiste à repérer comment l'œil est guidé : où se situe le point d'ancrage, comment l'espace vide respire et comment les contrastes hiérarchisent l'information.</p>
+          <ul>
+            <li>Identifier le point focal et les lignes qui y mènent.</li>
+            <li>Observer l'équilibre entre zones pleines et espaces ouverts.</li>
+            <li>Analyser le contraste entre ombres et hautes lumières.</li>
+          </ul>
+        `
+      },
+      {
+        id: 4,
+        title: "Formats courts ou récits longs : ce que change la construction dramatique",
+        category: "Cinéma & Séries",
+        readTime: "5 min de lecture",
+        excerpt: "La durée d'un format transforme la manière d'installer les enjeux, de faire évoluer les personnages et de gérer le suspense.",
+        body: `
+          <p>Un format court exige une mise en situation rapide et une économie de scènes. Un format plus long permet au contraire de développer des arcs secondaires, des nuances de caractère et une progression plus progressive.</p>
+        `
+      },
+      {
+        id: 5,
+        title: "Bâtir un projet culturel ou éditorial durable en ligne",
+        category: "Culture & Tendances",
+        readTime: "5 min de lecture",
+        excerpt: "Régularité, clarté de navigation, originalité des analyses et transparence : les piliers d'un espace éditorial solide.",
+        body: `
+          <p>Un site éditorial gagne la fidélité de ses lecteurs lorsqu'il propose des textes originaux bien structurés, une navigation simple et des pages d'information claires.</p>
+        `
+      },
+      {
+        id: 6,
+        title: "L'importance de l'ergonomie mobile pour la lecture longue",
+        category: "Culture & Tendances",
+        readTime: "4 min de lecture",
+        excerpt: "Sur smartphone, la taille du texte, l'interlignage et l'aération des paragraphes conditionnent directement le confort de lecture.",
+        body: `
+          <p>Une typographie lisible, des paragraphes aérés et des boutons accessibles sans friction permettent de lire un article complet sur mobile sans fatigue.</p>
+        `
+      }
+    ];
+
+    function loadArticles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ARTICLES_KEY);
+        if (!raw) return [...defaultArticles];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultArticles];
+      } catch (_) {
+        return [...defaultArticles];
+      }
+    }
+
+    function saveArticles() {
+      try {
+        localStorage.setItem(STORAGE_ARTICLES_KEY, JSON.stringify(articlesData));
